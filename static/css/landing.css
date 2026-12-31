@@ -7,7 +7,6 @@
     --hero-red: #d0504a;
     --hero-line: #e2e2dc;
 
-    position: relative;
     background: #ffffff;
     padding: 3.5rem 1.5rem;
     text-align: center;
@@ -68,10 +67,14 @@
 .landing-btn {
     padding: 0.6rem 1.75rem;
     background: #111111;
+    border: none;
     border-radius: 11px;
     color: #ffffff;
+    font-family: inherit;
     font-size: 1.05rem;
     font-weight: 600;
+    line-height: inherit;
+    cursor: pointer;
     transition: background 0.2s;
 }
 
@@ -170,11 +173,48 @@
 .preview-fill-travel { width: 48%; background: #4f87d9; }
 .preview-fill-bills { width: 38%; background: #8074d6; }
 
-/* "See how it works" scrolls here: the end of the hero, just below the sticky navbar */
-.landing-hero-end {
+/* "See how it works" video modal */
+
+.video-modal {
+    width: min(900px, calc(100vw - 2rem), calc((100vh - 8rem) * 16 / 9));
+    max-width: none;
+    margin: auto;
+    border: none;
+    background: transparent;
+    overflow: visible;
+}
+
+.video-modal::backdrop { background: rgba(15, 15, 15, 0.75); }
+
+.video-modal-inner { position: relative; }
+
+.video-modal-close {
     position: absolute;
-    bottom: 0;
-    scroll-margin-top: 60px;
+    right: 0;
+    bottom: calc(100% + 0.5rem);
+    width: 40px;
+    height: 40px;
+    background: #ffffff;
+    border: none;
+    border-radius: 50%;
+    color: #111111;
+    font-size: 1.5rem;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.video-modal-frame {
+    aspect-ratio: 16 / 9;
+    background: #000000;
+    border-radius: var(--radius-md);
+    overflow: hidden;
+}
+
+.video-modal-frame iframe {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border: none;
 }
 
 @media (max-width: 600px) {

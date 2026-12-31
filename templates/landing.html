@@ -20,7 +20,7 @@
     </p>
     <div class="landing-actions">
         <a href="{{ url_for('register') }}" class="landing-btn">Create free account</a>
-        <a href="#how-it-works" class="landing-btn">See how it works</a>
+        <button type="button" class="landing-btn" id="video-open">See how it works</button>
     </div>
 
     <div class="landing-preview" aria-hidden="true">
@@ -57,8 +57,16 @@
             </div>
         </div>
     </div>
-    <div id="how-it-works" class="landing-hero-end"></div>
 </section>
+
+<!-- Replace the video ID (aqz-KE-bpKQ) in data-video-src to change the video. -->
+<dialog class="video-modal" id="video-modal" aria-label="See how Spendly works"
+        data-video-src="https://www.youtube-nocookie.com/embed/aqz-KE-bpKQ">
+    <div class="video-modal-inner">
+        <button type="button" class="video-modal-close" id="video-close" aria-label="Close video">&times;</button>
+        <div class="video-modal-frame" id="video-frame"></div>
+    </div>
+</dialog>
 
 <section class="features">
     <div class="features-inner">
@@ -88,4 +96,38 @@
     </div>
 </section>
 
+{% endblock %}
+
+{% block scripts %}
+<script>
+    (function () {
+        const modal = document.getElementById("video-modal");
+        const frame = document.getElementById("video-frame");
+
+        document.getElementById("video-open").addEventListener("click", function () {
+            const video = document.createElement("iframe");
+            video.src = modal.dataset.videoSrc;
+            video.title = "How Spendly works";
+            video.allow = "autoplay; encrypted-media; fullscreen; picture-in-picture";
+            video.allowFullscreen = true;
+            video.referrerPolicy = "strict-origin-when-cross-origin";
+            frame.replaceChildren(video);
+            modal.showModal();
+        });
+
+        document.getElementById("video-close").addEventListener("click", function () {
+            modal.close();
+        });
+
+        // The inner wrapper fills the dialog, so a click on the dialog itself is on the backdrop.
+        modal.addEventListener("click", function (event) {
+            if (event.target === modal) modal.close();
+        });
+
+        // Runs however the modal was closed, including Esc. Removing the player stops the video.
+        modal.addEventListener("close", function () {
+            frame.replaceChildren();
+        });
+    })();
+</script>
 {% endblock %}
