@@ -1,6 +1,6 @@
 import sqlite3
 from contextlib import closing
-from datetime import date, timedelta
+from datetime import date
 from pathlib import Path
 
 from werkzeug.security import generate_password_hash
@@ -51,16 +51,17 @@ def init_db():
 
 def seed_db():
     """Insert a demo user and sample expenses, only if there are no users yet."""
-    # (days ago, amount, category, description)
+    # (day of the current month, amount, category, description)
+    # Days stay at 28 or below so they exist in every month.
     samples = [
-        (0, 180.00, "Food", "Lunch"),
-        (1, 95.00, "Transport", "Auto to office"),
-        (3, 1240.50, "Food", "Weekly groceries"),
-        (5, 650.00, "Health", "Pharmacy"),
+        (1, 999.00, "Bills", "Internet bill"),
+        (4, 1240.50, "Food", "Weekly groceries"),
         (8, 2300.00, "Bills", "Electricity bill"),
-        (12, 499.00, "Entertainment", "Movie tickets"),
-        (20, 1799.00, "Shopping", "Running shoes"),
-        (35, 999.00, "Bills", "Internet bill"),
+        (11, 95.00, "Transport", "Auto to office"),
+        (15, 650.00, "Health", "Pharmacy"),
+        (19, 499.00, "Entertainment", "Movie tickets"),
+        (23, 1799.00, "Shopping", "Running shoes"),
+        (27, 350.00, "Other", "Birthday gift"),
     ]
     today = date.today()
 
@@ -69,13 +70,13 @@ def seed_db():
             return
         user_id = conn.execute(
             "INSERT INTO users (name, email, password_hash) VALUES (?, ?, ?)",
-            ("Demo User", "demo@spendly.com", generate_password_hash("demo1234")),
+            ("Demo User", "demo@spendly.com", generate_password_hash("demo123")),
         ).lastrowid
         conn.executemany(
             "INSERT INTO expenses (user_id, amount, category, date, description) "
             "VALUES (?, ?, ?, ?, ?)",
             [
-                (user_id, amount, category, (today - timedelta(days=days)).isoformat(), text)
-                for days, amount, category, text in samples
+                (user_id, amount, category, today.replace(day=day).isoformat(), text)
+                for day, amount, category, text in samples
             ],
         )

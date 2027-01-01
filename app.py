@@ -108,6 +108,7 @@ def delete_expense(id):
 
 
 if __name__ == "__main__":
-    init_db()
-    seed_db()
+    with app.app_context():
+        init_db()
+        seed_db()
     app.run(debug=True, port=5001)
