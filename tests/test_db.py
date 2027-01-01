@@ -1,5 +1,6 @@
 import sqlite3
 from contextlib import closing
+from datetime import date
 
 import pytest
 from werkzeug.security import check_password_hash
@@ -31,8 +32,20 @@ def test_seed_runs_once_with_hashed_password(conn):
     assert count(conn, "users") == 1
     assert count(conn, "expenses") == 8
     user = conn.execute("SELECT * FROM users").fetchone()
-    assert user["password_hash"] != "demo1234"
-    assert check_password_hash(user["password_hash"], "demo1234")
+    assert user["password_hash"] != "demo123"
+    assert check_password_hash(user["password_hash"], "demo123")
+
+
+def test_seed_covers_all_categories_in_current_month(conn):
+    db.seed_db()
+    rows = conn.execute("SELECT category, date FROM expenses").fetchall()
+    assert {row["category"] for row in rows} == {
+        "Food", "Transport", "Bills", "Health", "Entertainment", "Shopping", "Other"
+    }
+    this_month = date.today().strftime("%Y-%m")
+    for row in rows:
+        assert date.fromisoformat(row["date"]).isoformat() == row["date"]
+        assert row["date"].startswith(this_month)
 
 
 def test_foreign_keys_enforced(conn):
